@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agents Office</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/office/style.css">
+<script src="/office/pixels.js" defer></script>
+<script src="/office/room.js" defer></script>
+<script src="/office/app.js" defer></script>
+</head><body>
+<header><div class="wrap top">
+  <div class="brand"><span id="brandIcon" aria-hidden="true"></span>Agents Office</div>
+  <div class="officeLabel"><span id="navCrown"></span>办公室</div>
+  <div class="head-actions"><button id="back" class="navbtn" hidden>返回实时</button>
+  <span id="hands" hidden></span>
+  <button type="button" id="workOnly" class="navbtn" aria-pressed="false" aria-controls="workspace" title="只看有成员在工作的团队"><span>只看工作中</span><i aria-hidden="true"></i></button>
+  <button id="hidden" class="navbtn" aria-label="管理已隐藏的团队" title="已隐藏的团队" data-icon="hide"><span>已隐藏</span><b id="hiddenCount" hidden></b></button>
+  <button id="choose" title="查找任务" class="navbtn" data-icon="history">查找任务</button>
+  <span id="sync" role="status">正在连接</span>
+  <button class="iconbtn" id="refresh" aria-label="立即刷新" title="立即刷新" data-icon="refresh"></button>
+  <button class="iconbtn" id="motion" title="暂停动画" aria-label="暂停动画" data-icon="pause"></button>
+  <button class="iconbtn" id="toggleSide" aria-controls="sidebar" aria-label="团队侧栏" title="团队侧栏" data-icon="sidebar"></button>
+  <button class="iconbtn" id="expand" title="全屏" aria-label="全屏" data-icon="expand"></button>
+  <button id="boss" aria-label="老板汇报" aria-haspopup="dialog" title="老板汇报"><span id="bossIcon"></span><span>老板汇报</span><b id="bossCount" hidden></b></button></div>
+</div></header>
+<main class="wrap">
+  <div id="notice" role="status" hidden></div>
+  <div id="feedback" role="status" hidden></div>
+  <div id="workspace">
+  <div id="room" aria-label="办公室">
+    <section class="zone" data-zone="codex" aria-labelledby="codexLabel">
+      <div class="wall"><div class="scenery" aria-hidden="true"></div>
+        <h1 id="codexLabel" data-icon="code">Codex</h1>
+      </div>
+      <button class="quota" hidden id="quota-codex" aria-haspopup="dialog"></button>
+      <div id="codex" class="floor"><div class="empty">正在同步任务…</div></div>
+      <div class="lounge" aria-hidden="true"></div>
+    </section>
+    <div class="divider" aria-hidden="true"></div>
+    <section class="zone" data-zone="antigravity" aria-labelledby="antigravityLabel">
+      <div class="wall"><div class="scenery" aria-hidden="true"></div>
+        <h1 id="antigravityLabel" data-icon="agy">Antigravity</h1>
+      </div>
+      <button class="quota" hidden id="quota-antigravity" aria-haspopup="dialog"></button>
+      <div id="antigravity" class="floor"><div class="empty">正在同步任务…</div></div>
+      <div class="lounge" aria-hidden="true"></div>
+    </section>
+  </div>
+  <aside id="sidebar" hidden>
+    <section class="roster panel">
+      <div class="rosterTop"><h2 data-icon="tree">团队成员</h2><span id="memberCount"></span>
+        <button class="iconbtn" id="only" aria-pressed="false" aria-label="只看活跃成员及上级" title="只看活跃成员及上级" data-icon="filter"></button>
+        <button class="iconbtn" id="collapse" title="收起侧栏" aria-label="收起侧栏" data-icon="close"></button>
+      </div>
+      <div id="tree"></div>
+    </section>
+    <section id="detail" class="panel" aria-label="成员详情"></section>
+  </aside>
+  </div>
+</main>
+<button id="welcome" aria-live="polite" hidden></button>
+<aside id="report" aria-label="下班汇报" role="status" aria-live="polite" aria-atomic="true" hidden></aside>
+<dialog id="modal"><div class="dlgTop"><h2 id="dlgTitle"></h2><button id="close" class="iconbtn" title="关闭" aria-label="关闭" data-icon="close"></button></div><div id="dlgBody"></div></dialog>
+</body></html>

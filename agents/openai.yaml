@@ -1,0 +1,4 @@
+interface:
+  display_name: "Agents Office"
+  short_description: "在本机打开像素办公室，查看 Codex 与 Antigravity 团队分工和进度"
+  default_prompt: "使用 $agents-office 启动本地办公室，并在我的浏览器里查看正在工作的团队。"

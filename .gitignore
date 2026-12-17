@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env*
+*.log
+*.sqlite*
+*.db*
+*.jsonl
+.agents-office/
+.agentsview/
+.codex/
+.gemini/
+*.zip
+*.skill
+.DS_Store
