@@ -1,7 +1,9 @@
 """Only fictional local sessions. Never read a runner's normal user profile."""
+from contextlib import closing
 from datetime import datetime, timezone, timedelta
 import json
 from pathlib import Path
+import sqlite3
 from uuid import uuid4
 
 
@@ -26,3 +28,21 @@ def seed(home: Path):
     event('event_msg',type='task_complete',last_agent_message='The little garden is ready.')
     path.write_text('\n'.join(rows)+'\n',encoding='utf-8')
     return 'codex:'+session
+
+
+def seed_team(home: Path):
+    """A minimal Antigravity summary and two local conversation files."""
+    base = home / ".gemini" / "antigravity"
+    conversations = base / "conversations"
+    conversations.mkdir(parents=True)
+    now = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+    lead, member = str(uuid4()), str(uuid4())
+    with closing(sqlite3.connect(base / "conversation_summaries.db")) as db, db:
+        db.execute("""CREATE TABLE conversation_summaries(
+            conversation_id, parent_conversation_id, agent_name, title, status,
+            killed, not_fully_idle, last_modified_time, last_user_input_time)""")
+        for key, parent, title in ((lead, None, "Plan a walk"), (member, lead, "Draw a map")):
+            (conversations / (key + ".db")).touch()
+            db.execute("INSERT INTO conversation_summaries VALUES(?,?,?,?,?,?,?,?,?)",
+                       (key, parent, None, title, "CASCADE_RUN_STATUS_RUNNING", 0, 0, now, now))
+    return "antigravity:" + lead, "antigravity:" + member

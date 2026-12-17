@@ -1,4 +1,4 @@
-"""Exercise the real launcher and indexer against one fictional Codex session."""
+"""Exercise the launcher, indexer and optional browser with fictional local data."""
 from http.client import HTTPConnection
 from http.cookies import SimpleCookie
 import json
@@ -11,7 +11,7 @@ import sys
 from tempfile import TemporaryDirectory
 import time
 
-from fixture import seed
+from fixture import seed, seed_team
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -87,7 +87,32 @@ def sign_in(state):
     return f"{key}={value.value}"
 
 
-def exercise(state, session_id):
+def render(home, state, session_id, lead, member):
+    print("Rendering both teams in headless Chrome", flush=True)
+    chrome = shutil.which("google-chrome") or shutil.which("chromium")
+    if os.name == "nt":
+        for folder in ("PROGRAMFILES", "PROGRAMFILES(X86)", "LOCALAPPDATA"):
+            if folder in os.environ:
+                path = Path(os.environ[folder]) / "Google/Chrome/Application/chrome.exe"
+                if path.is_file():
+                    chrome = str(path)
+                    break
+    require(chrome, "Install Chrome to run the browser check")
+    result = subprocess.run([
+        chrome, "--headless", "--disable-gpu", "--no-first-run", "--no-default-browser-check",
+        "--disable-background-networking", "--window-size=1440,920", "--virtual-time-budget=4000",
+        "--user-data-dir=" + str(home / "browser"), "--dump-dom",
+        f"http://{LOOPBACK}:{state['port']}/enter/{state['secret']}",
+    ], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=60)
+    require(result.returncode == 0, "Chrome did not exit cleanly")
+    dom = result.stdout.decode("utf-8", "replace")
+    codex, _, agy = dom.partition('data-zone="antigravity"')
+    require(f'data-root="{session_id}"' in codex, "Codex team not rendered in its section")
+    team = agy.partition(f'data-root="{lead}"')[2].partition("</article>")[0]
+    require(f'data-id="{member}"' in team, "Antigravity team did not render its child")
+
+
+def exercise(state, session_id, lead, member):
     port = state["port"]
     print("Checking access control and local assets", flush=True)
     cookie = sign_in(state)
@@ -107,8 +132,11 @@ def exercise(state, session_id):
     deadline = time.monotonic() + 90
     while (remaining := deadline - time.monotonic()) > 0:
         nodes = api("data.json", timeout=remaining)["nodes"]
-        require(all(n["id"] == session_id for n in nodes), "Unexpected session in isolated profile")
-        if nodes:
+        index = {n["id"]: n for n in nodes}
+        expected = {session_id, lead, member}
+        require(index.keys() <= expected, "Unexpected session in isolated profile")
+        if index.keys() == expected:
+            require(index[member]["parentId"] == lead, "Incorrect Antigravity parent")
             break
         time.sleep(max(0, min(1, deadline - time.monotonic())))
     else:
@@ -132,6 +160,7 @@ def main():
         home = Path(tmp).resolve()
         env = profile(home)
         session_id = seed(home)
+        lead, member = seed_team(home)
         root = home / ".agents-office"
         live = root / "live.json"
         # The normal CI path always downloads the release. A local Linux run
@@ -150,7 +179,9 @@ def main():
             require(type(state["port"]) is int and 0 < state["port"] < 65536 and
                     all(isinstance(state[k], str) and state[k] for k in ("secret", "ident")),
                     "Invalid launcher state")
-            exercise(state, session_id)
+            exercise(state, session_id, lead, member)
+            if "--browser" in sys.argv:
+                render(home, state, session_id, lead, member)
             print("Checking reuse of the running instance", flush=True)
             cli(env, "start", "--no-open")
             again = json.loads(live.read_text(encoding="utf-8"))
