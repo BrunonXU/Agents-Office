@@ -14,7 +14,7 @@ The launcher discovers the current account's supported directories and opens a p
 - On Windows, run `py -3 scripts/office.py` in this folder. If the Python launcher is absent use `python scripts/office.py`.
 - On macOS or Linux run `python3 scripts/office.py`. Use Python 3.10 or newer. No pip packages, administrator access, or separate AgentsView installation are needed.
 - Run the same command again to reopen. Append `status` to check the service and `doctor` to see the platform, detected sources and index availability. If startup fails, report the actionable error and keep actual session contents out of diagnostics.
-- Append `stop` to stop this dashboard and its own indexer. For fictional examples use `start --demo` or `stop --demo`. Use `start --no-open` for a headless run. Demo and live instances are separate.
+- Append `stop` to stop this dashboard and its own indexer. For fictional examples use `start --demo`, `status --demo`, or `stop --demo`. Use `start --no-open` for a headless run. Demo and live instances are separate.
 
 ## Boundaries
 
